@@ -5,7 +5,6 @@ window.AULAS = [
 {
  n:1, dia:'Seg · 14/12', titulo:'Os números têm endereço',
  mat:{ tema:'Ordens e classes',
-  video:'videos/aula01.mp4', videoNota:'Vídeo do papai (primeira parte). Depois assista à explicação completa logo abaixo.',
   yt:'ordens e classes sistema de numeração decimal 5º ano',
   slides:[
    {t:'O 10 é o número mágico', v:'<div class="blocks"><span class="b u"></span>×10<span class="arrow">→</span><span class="b d">1 dezena</span>×10<span class="arrow">→</span><span class="b c">1 centena</span></div>', s:'Nosso sistema de números funciona em grupos de dez. Dez unidades formam uma dezena. Dez dezenas formam uma centena. Dez centenas formam um milhar. É por isso que ele se chama sistema decimal.'},

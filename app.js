@@ -284,7 +284,13 @@ function aula(n){
   s1();
   // 2 video
   stopVideo.push(player(document.getElementById('v1'), a.mat.slides, n, 's2', a.mat.yt));
-  if (a.mat.video){ const v1 = document.getElementById('v1'); const w = document.createElement('div'); w.className='vwrap'; w.innerHTML = '<video controls playsinline preload="metadata" src="'+a.mat.video+'"></video><p class="note">'+(a.mat.videoNota||'')+'</p>'; w.querySelector('video').onerror = () => w.remove(); w.querySelector('video').onplay = () => { stopVideo.forEach(f=>f()); }; v1.parentNode.insertBefore(w, v1); }
+  const addVideo = (boxId, src, doneKey) => { if (!src) return; const box = document.getElementById(boxId); const w = document.createElement('div'); w.className='vwrap';
+    w.innerHTML = '<video controls playsinline preload="metadata" src="'+src+'#t=1.5"></video><details class="alt"><summary>Prefere a explicação em telas, passo a passo? Toque aqui</summary></details>';
+    const v = w.querySelector('video'), det = w.querySelector('details');
+    v.onerror = () => { w.replaceWith(box); }; v.onplay = () => { stopVideo.forEach(f=>f()); };
+    v.onended = () => { if (!st(n).d[doneKey]){ markDone(n, doneKey, true); } };
+    box.parentNode.insertBefore(w, box); det.appendChild(box); };
+  addVideo('v1', a.mat.video, 's2');
   // 3 treino
   const half = Math.ceil(a.mat.qs.length/2);
   qBlock(document.getElementById('mq'), a.mat.qs.slice(0,half), n, 'm', ()=>markDone(n,'s3',true), 0);
@@ -300,6 +306,7 @@ function aula(n){
   // 5 port / red
   if (isRed){
     stopVideo.push(player(document.getElementById('v2'), p.slides, n, 's5v', p.yt));
+    addVideo('v2', p.video, 's5v');
     const red5 = () => { const c=[...document.querySelectorAll('.check input')]; if (c.every(x=>x.checked) && p.qs.every((q,i)=>st(n).r['p'+i])) markDone(n,'s5',true); };
     qBlock(document.getElementById('pq'), p.qs, n, 'p', red5);
     document.querySelectorAll('.fields textarea').forEach(t => { t.value = st(n).f[t.dataset.i] || ''; t.oninput = () => { st(n).f[t.dataset.i] = t.value; save(); }; });
