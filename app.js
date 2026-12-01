@@ -92,7 +92,7 @@ function bindQ(el, q, n, key, onDone){
   const finish = ok => {
     const p = ok ? (tries===1?10:5) : 0;
     st(n).r[key] = {ok, t:tries, p}; save();
-    show(ok?'good':'bad', (ok?(tries===1?'<b>Acertou de primeira! +10</b> ':'<b>Boa, acertou! +5</b> '):'<b>Resposta certa:</b> ')+q.e);
+    show(ok?'good':'bad', (ok?(tries===1?'<b>Acertou de primeira! +10 pts · +2 blocos</b> ':'<b>Boa, acertou! +5 pts · +1 bloco</b> '):'<b>Resposta certa:</b> ')+q.e);
     lock(); onDone && onDone(); window.__after && window.__after();
   };
   const lock = () => el.querySelectorAll('button,input').forEach(b=>b.disabled=true);
@@ -326,7 +326,7 @@ function aula(n){
     box.innerHTML = starHTML(k)+'<h2>'+(k===3?'Incrível, Duda!':k===2?'Mandou bem!':'Aula concluída!')+'</h2><p><b>'+points(n)+' pontos</b> · acertos de primeira: <b>'+s.first+' de '+s.tot+'</b></p>'+
       (s.wrong.length?'<div class="erros"><b>Para o Caderno de Erros:</b><ul>'+s.wrong.map(([k,q,t])=>'<li><b>'+t+':</b> '+q.q+'</li>').join('')+'</ul></div>':'<p>Nenhum erro hoje. Perfeito!</p>')+
       '<p style="margin-top:14px"><b>Último desafio:</b> explique para o papai, com suas palavras, o que você aprendeu de '+a.mat.tema.toLowerCase()+'.</p>'+
-      '<div class="gamecall"><b>Recompensa liberada!</b> Você ganhou <b>'+Math.round(points(n)/5)+' blocos</b> e <b>3 baús do tesouro</b> para a sua ilha.<br><a class="btn2" href="#ilha" style="display:inline-block;margin-top:10px;text-decoration:none;padding:12px 22px;border-radius:14px">Jogar na Ilha dos Blocos</a></div>'+
+      (function(){ const c = (window.ILHA_DESAFIOS||{})[n]; if (!c) return ''; const ok = st(n).d.obra; return '<div class="gamecall"><b>'+(ok?'Desafio de construção concluído!':'Desafio de construção: '+c.titulo)+'</b><p>'+c.txt+'</p><p class="note">Você ganhou <b>'+Math.round(points(n)/5)+' blocos</b> estudando hoje e <b>3 baús do tesouro</b>. O desafio de construção vale <b>+10 blocos</b>.</p><a class="btn2" href="#obra-'+n+'" style="display:inline-block;margin-top:6px;text-decoration:none;padding:12px 22px;border-radius:14px">'+(ok?'Ver minha obra':'Construir agora')+'</a> <a class="ghost" href="#ilha" style="display:inline-block;margin-top:6px;text-decoration:none;padding:12px 22px;border-radius:14px;border:2px solid var(--line)">Construção livre</a></div>'; })()+
       '<div class="row">'+(n<A.length?'<a class="btn" style="text-decoration:none;padding:12px 22px;border-radius:14px" href="#aula-'+(n+1)+'">Próxima aula →</a>':'')+'<a class="ghost" style="text-decoration:none;padding:12px 22px;border-radius:14px;border:2px solid var(--line)" href="#inicio">Voltar à trilha</a></div>';
     refreshSteps(n);
   };
@@ -342,7 +342,8 @@ window.TRILHA = {S, st, save, A, points, starsOf};
 window.__confetti = confetti;
 function route(){
   const m = /^#aula-(\d+)$/.exec(location.hash);
-  if (location.hash === '#ilha' && window.Ilha){ cleanup(); app.onclick = null; window.scrollTo(0,0); window.Ilha.open(app); return; }
+  const ob = /^#obra-(\d+)$/.exec(location.hash);
+  if (window.Ilha && (location.hash === '#ilha' || ob)){ cleanup(); app.onclick = null; window.scrollTo(0,0); window.Ilha.open(app, ob ? +ob[1] : 0); return; }
   if (m) aula(+m[1]); else home();
 }
 window.addEventListener('hashchange', route);
