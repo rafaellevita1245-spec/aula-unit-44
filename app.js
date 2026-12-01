@@ -4,7 +4,7 @@ const app = document.getElementById('app');
 const KEY = 'trilha-duda-v1';
 let S = {a:{}, best:{}};
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} if (window.CONTA) window.CONTA.sync(); };
 const st = n => (S.a[n] = S.a[n] || {r:{}, d:{}, f:{}, c:{}});
 const L = 'ABCDE';
 
@@ -89,9 +89,10 @@ function bindQ(el, q, n, key, onDone){
   const fb = el.querySelector('.fb');
   let tries = 0;
   const show = (cls, html) => { fb.className = 'fb show '+cls; fb.innerHTML = html; };
-  const finish = ok => {
+  const finish = (ok, restored) => {
     const p = ok ? (tries===1?10:5) : 0;
     st(n).r[key] = {ok, t:tries, p}; save();
+    if (!restored && window.CONTA) window.CONTA.ev({ty:'q', aula:n, k:key, ok, t:tries, q:String(q.q).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,160)});
     show(ok?'good':'bad', (ok?(tries===1?'<b>Acertou de primeira! +10 pts · +2 blocos</b> ':'<b>Boa, acertou! +5 pts · +1 bloco</b> '):'<b>Resposta certa:</b> ')+q.e);
     lock(); onDone && onDone(); window.__after && window.__after();
   };
@@ -107,7 +108,7 @@ function bindQ(el, q, n, key, onDone){
       if (i === q.a){ b.classList.add('right'); finish(true); }
       else { b.classList.add('wrong'); b.disabled = true; if (tries>=2) bs[q.a].classList.add('right'); miss(); }
     });
-    if (rec){ tries = rec.t; bs[q.a].classList.add('right'); finish(rec.ok); }
+    if (rec){ tries = rec.t; bs[q.a].classList.add('right'); finish(rec.ok, true); }
   } else if (q.type === 'num'){
     const inp = el.querySelector('input'), go = el.querySelector('.go');
     const check = () => {
@@ -117,7 +118,7 @@ function bindQ(el, q, n, key, onDone){
       else { if (tries>=2) inp.value += '  ✗'; miss(); if (tries<2){ inp.select(); } }
     };
     go.onclick = check; inp.onkeydown = e => { if (e.key==='Enter') check(); };
-    if (rec){ tries = rec.t; inp.value = q.a[0]; finish(rec.ok); }
+    if (rec){ tries = rec.t; inp.value = q.a[0]; finish(rec.ok, true); }
   } else {
     const src = el.querySelector('.src'), ans = el.querySelector('.ans');
     const items = shuffle(q.items, rng(key.length*31 + n*3 + q.items.length));
@@ -134,7 +135,7 @@ function bindQ(el, q, n, key, onDone){
       });
     };
     el.querySelector('.clr').onclick = () => draw([]);
-    if (rec){ tries = rec.t; draw(q.items.slice()); finish(rec.ok); } else draw([]);
+    if (rec){ tries = rec.t; draw(q.items.slice()); finish(rec.ok, true); } else draw([]);
   }
 }
 function qBlock(container, list, n, prefix, onAll, off){
@@ -184,6 +185,7 @@ function home(){
   const stars = A.reduce((s,a)=>s+starsOf(a.n),0);
   const next = (A.find(a=>!st(a.n).d.fim) || A[A.length-1]).n;
   app.innerHTML =
+   (window.CONTA && window.CONTA.nome ? '<div class="ubar"><div class="wrap"><span>Olá, <b>'+String(window.CONTA.nome).replace(/[<>&]/g,'')+'</b>!</span><span id="syncst" class="note"></span><a href="#relatorio">Relatório do responsável</a><a href="#sair">Sair</a></div></div>' : '')+
    '<section class="hero"><div class="wrap"><h1>Trilha da Duda</h1><p>Rumo ao Colégio Militar de Manaus · Intensivo de férias, parte 1</p>'+
    '<div class="map" id="map"></div></div></section>'+
    '<div class="wrap"><div class="stats"><div class="stat"><b>'+done+'/'+A.length+'</b>aulas concluídas</div><div class="stat"><b>'+stars+'</b>estrelas</div><div class="stat"><b>'+tot+'</b>pontos</div></div>'+
@@ -249,7 +251,7 @@ function refreshSteps(n){
   document.querySelectorAll('.sec').forEach(s => s.classList.toggle('done', !!d[s.id]));
   const p = document.getElementById('pts'); if (p) p.textContent = points(n)+' pts';
 }
-function markDone(n, id, party){ if (!st(n).d[id]){ st(n).d[id]=1; save(); if (party) confetti(); } refreshSteps(n); }
+function markDone(n, id, party){ if (!st(n).d[id]){ st(n).d[id]=1; save(); if (window.CONTA) window.CONTA.ev({ty:'etapa', aula:n, id}); if (party) confetti(); } refreshSteps(n); }
 
 function aula(n){
   cleanup();
@@ -321,7 +323,7 @@ function aula(n){
     const s = stats(n), box = document.getElementById('fim'), d = st(n).d;
     const miss = STEPS.filter(([id])=>id!=='s7').filter(([id])=>!d[id]).map(([,t])=>t);
     if (miss.length){ box.innerHTML = '<p>Falta completar: <b>'+miss.join(', ')+'</b>.</p><p class="note">Quando todas as etapas ficarem verdes, sua medalha aparece aqui.</p>'; return; }
-    if (!d.fim){ d.fim=1; save(); confetti(); }
+    if (!d.fim){ d.fim=1; save(); confetti(); if (window.CONTA) window.CONTA.ev({ty:'fim', aula:n, pts:points(n), stars:starsOf(n)}); }
     const k = starsOf(n);
     box.innerHTML = starHTML(k)+'<h2>'+(k===3?'Incrível, Duda!':k===2?'Mandou bem!':'Aula concluída!')+'</h2><p><b>'+points(n)+' pontos</b> · acertos de primeira: <b>'+s.first+' de '+s.tot+'</b></p>'+
       (s.wrong.length?'<div class="erros"><b>Para o Caderno de Erros:</b><ul>'+s.wrong.map(([k,q,t])=>'<li><b>'+t+':</b> '+q.q+'</li>').join('')+'</ul></div>':'<p>Nenhum erro hoje. Perfeito!</p>')+
@@ -340,12 +342,16 @@ function aula(n){
 
 window.TRILHA = {S, st, save, A, points, starsOf};
 window.__confetti = confetti;
-function route(){
+async function route(){
+  const C = window.CONTA;
+  if (C && location.hash === '#relatorio'){ cleanup(); app.onclick = null; window.scrollTo(0,0); C.report(app); return; }
+  if (C && location.hash === '#sair'){ C.sair(); return; }
+  if (C && (location.hash === '#entrar' || await C.needLogin())){ cleanup(); app.onclick = null; window.scrollTo(0,0); C.loginView(app, () => { if (location.hash === '#inicio') route(); else location.hash = 'inicio'; }); return; }
   const m = /^#aula-(\d+)$/.exec(location.hash);
   const ob = /^#obra-(\d+)$/.exec(location.hash);
   if (window.Ilha && (location.hash === '#ilha' || ob)){ cleanup(); app.onclick = null; window.scrollTo(0,0); window.Ilha.open(app, ob ? +ob[1] : 0); return; }
   if (m) aula(+m[1]); else home();
 }
 window.addEventListener('hashchange', route);
-route();
+(window.CONTA ? window.CONTA.boot() : Promise.resolve()).then(route, route);
 }
