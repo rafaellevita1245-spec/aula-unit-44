@@ -2,6 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#1b1830">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trilha da Duda – CMM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,11 +14,11 @@
    PICTURE: a trilha desenhada em SVG com 10 paradas e o castelo no fim; nas aulas, o "palco" da videoaula animada.
    COLOUR and TYPE: papel quente, coral (ação), verde-água (acerto), sol (estrelas); Baloo 2 nos títulos, Nunito no texto.
    LAYOUT: início = mapa + placar + cards; aula = cabeçalho, trilha de etapas fixa, uma seção por etapa. */
-:root{color-scheme:light dark;
+:root{color-scheme:dark;
 --bg:light-dark(#fff6e8,#1b1830);--card:light-dark(#ffffff,#27223f);--ink:light-dark(#2b2340,#f4eefe);--mut:light-dark(#6d6483,#b9b0cf);
 --line:light-dark(#efe2cc,#3a3358);--coral:#ff6b4a;--coral2:light-dark(#ffe1d8,#4a2a2a);--teal:#0f9a95;--teal2:light-dark(#d6f3f1,#173d3e);
 --sun:#ffc23d;--sun2:light-dark(#fff0c7,#463b1c);--no:#e5484d;--no2:light-dark(#fde3e3,#4a2226);--sand:light-dark(#f1d9b0,#4a3f66)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:120px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
@@ -136,7 +138,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .gbtn{background:#ffffff22;color:#fff;border-radius:12px;padding:8px 12px;text-decoration:none;min-height:40px;font-weight:800;border:0}
 .gbtn.gold{background:#ffc23d;color:#2b2340}.gbtn:disabled{opacity:.45}
 .gpill{background:#0f9a95;padding:6px 12px;border-radius:99px;font-weight:800}
-.gch{display:flex;gap:14px;flex-wrap:wrap;background:#fff6e8;color:#2b2340;padding:10px 14px;border-bottom:3px solid #2b2340}.gch>div{flex:2 1 280px}.gch p{margin:4px 0}.gch ul{flex:1 1 200px;margin:0;padding:0;list-style:none;font-weight:800}.gch li{padding:3px 0;color:#c94a2f}.gch li.ok{color:#0f9a95}
+.gch{display:flex;gap:14px;flex-wrap:wrap;background:var(--card);color:var(--ink);padding:10px 14px;border-bottom:3px solid #2b2340}.gch>div{flex:2 1 280px}.gch p{margin:4px 0}.gch ul{flex:1 1 200px;margin:0;padding:0;list-style:none;font-weight:800}.gch li{padding:3px 0;color:#c94a2f}.gch li.ok{color:#0f9a95}
 .gview{flex:1;position:relative;min-height:280px}.gview canvas{display:block;width:100%;height:100%}
 .gload{position:absolute;inset:0;display:grid;place-items:center;font:800 20px "Baloo 2";color:#2b2340;text-align:center;padding:20px}
 .gflash{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#2b2340;color:#fff;padding:8px 14px;border-radius:12px;font-weight:800;transition:opacity .4s;pointer-events:none}
